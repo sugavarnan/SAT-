@@ -1,22 +1,239 @@
-const fabrics=[
- {name:'30s Viscose Swiss Dot Dobby',kind:'Viscose',type:'Dobby weave',composition:'Viscose (example)',construction:'Swiss dot dobby',gsm:'110 gsm',width:'46 in',finish:'Greige / unprocessed',moq:'3,000 meters',swatch:'Samples provided',image:'photo-1604881988758-f76ad2f7aac1',tag:'GREIGE FABRIC'},
- {name:'92 × 80 Voile Cotton (Airjet)',kind:'Cotton',type:'Plain weave',composition:'Cotton (example)',construction:'92 × 80 plain weave',gsm:'60 gsm',width:'46 in',finish:'Greige / unprocessed',moq:'3,000 meters',swatch:'Samples provided',image:'photo-1590736969955-71cc94901144',tag:'GREIGE FABRIC'},
- {name:'30s Liva Viscose Twill',kind:'Viscose',type:'Twill weave',composition:'Viscose (example)',construction:'Twill weave',gsm:'130 gsm',width:'63 in',finish:'Greige / unprocessed',moq:'3,000 meters',swatch:'Samples provided',image:'photo-1598033129183-c4f50c736f10',tag:'GREIGE FABRIC'},
- {name:'Cotton Plain Weave',kind:'Cotton',type:'Woven',composition:'Cotton (example)',construction:'Plain weave (confirm)',gsm:'[GSM]',width:'[Width]',finish:'Greige / unprocessed',moq:'3,000 meters',swatch:'Samples provided',image:'photo-1528459801416-a9e53bbf4e17',tag:'SPECIFICATION TBD'},
- {name:'Polyester Knit',kind:'Polyester',type:'Knit',composition:'Polyester (example)',construction:'[Knit construction]',gsm:'[GSM]',width:'[Width]',finish:'Greige / unprocessed',moq:'3,000 meters',swatch:'Samples provided',image:'photo-1523381210434-271e8be1f52b',tag:'SPECIFICATION TBD'},
- {name:'Blended Greige Fabric',kind:'Blends',type:'Woven',composition:'[Confirm fibre blend]',construction:'[Construction]',gsm:'[GSM]',width:'[Width]',finish:'Greige / unprocessed',moq:'3,000 meters',swatch:'Samples provided',image:'photo-1558618666-fcd25c85cd64',tag:'SPECIFICATION TBD'}
-];
-const img=(id,w=900)=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
-const grid=document.querySelector('#shop-grid');let activeFilter='All';
-function render(){let list=fabrics.filter(x=>activeFilter==='All'||x.kind===activeFilter||x.type===activeFilter);if(document.querySelector('#sort').value==='Name A–Z')list.sort((a,b)=>a.name.localeCompare(b.name));document.querySelector('#result-count').textContent=list.length;grid.innerHTML=list.map((x,i)=>`<article class="product-card"><div class="product-image" data-product="${fabrics.indexOf(x)}" tabindex="0" role="button" aria-label="View ${x.name} details"><img loading="lazy" src="${img(x.image,750)}" alt="Textile texture: ${x.name}"><span class="product-tag">${x.tag}</span></div><div class="product-info"><div class="product-topline"><h3>${x.name}</h3><span class="product-arrow">↗</span></div><div class="product-spec">${x.type}<span class="spec-bullets">•</span>${x.gsm}<span class="spec-bullets">•</span>${x.width}</div><div class="product-actions"><button data-product="${fabrics.indexOf(x)}">View details</button><button class="swatch-btn" data-swatch="${x.name}">Request swatch ↗</button></div></div></article>`).join('')||'<p>No fabrics in this category yet.</p>';}
-render();document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelector('.filter.active').classList.remove('active');b.classList.add('active');activeFilter=b.dataset.filter;render()}));document.querySelector('#sort').addEventListener('change',render);
+const weaveTabs=[...document.querySelectorAll('#fabric-categories [data-weave]')];
+const weaveIndicator=document.querySelector('.fabric-nav-underline');
+const availabilityPanel=document.querySelector('#fabric-availability');
+const showcaseImage=document.querySelector('.fabric-showcase-image');
+const showcaseTitle=document.querySelector('.fabric-showcase-title');
+let activeWeaveTab=null;
+const weaveNav=document.querySelector('#fabric-categories');
+const weaveSection=document.querySelector('#fabric-categories');
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let weaveTimer=null,weavePaused=false,weaveInView=true,keyboardMode=false;
+function stopWeaveAutoplay(){clearTimeout(weaveTimer);weaveTimer=null}
+function scheduleWeaveAutoplay(){
+  stopWeaveAutoplay();
+  if(reducedMotion.matches||weavePaused||!weaveInView||document.hidden||weaveTabs.length<2)return;
+  weaveTimer=setTimeout(()=>{
+    const index=weaveTabs.indexOf(activeWeaveTab);
+    selectWeave(weaveTabs[(index+1)%weaveTabs.length]);
+    scheduleWeaveAutoplay();
+  },4000);
+}
+function moveWeaveIndicator(button){
+  const navRect=weaveNav.getBoundingClientRect();
+  const buttonRect=button.getBoundingClientRect();
+  const contentLeft=buttonRect.left-navRect.left+weaveNav.scrollLeft-weaveNav.clientLeft;
+  weaveIndicator.style.width=`${buttonRect.width}px`;
+  weaveIndicator.style.transform=`translateX(${contentLeft}px)`;
+}
+function revealWeaveTab(button){
+  const maxScroll=Math.max(0,weaveNav.scrollWidth-weaveNav.clientWidth);
+  if(!maxScroll)return;
+  const navRect=weaveNav.getBoundingClientRect();
+  const buttonRect=button.getBoundingClientRect();
+  const buttonLeft=buttonRect.left-navRect.left+weaveNav.scrollLeft-weaveNav.clientLeft;
+  const centeredLeft=buttonLeft+buttonRect.width/2-weaveNav.clientWidth/2;
+  weaveNav.scrollTo({left:Math.max(0,Math.min(maxScroll,centeredLeft)),behavior:reducedMotion.matches?'auto':'smooth'});
+}
+function selectWeave(button,shouldScroll=true){
+  weaveTabs.forEach(tab=>{const selected=tab===button;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1});
+  activeWeaveTab=button;availabilityPanel.setAttribute('aria-labelledby',button.id);availabilityPanel.setAttribute('aria-hidden','false');
+  showcaseImage.src=button.querySelector('.fabric-tab-image').src;
+  showcaseImage.alt=`Close-up of ${button.dataset.weave} weave greige fabric`;
+  showcaseTitle.textContent=button.dataset.weave;
+  availabilityPanel.classList.add('is-visible');moveWeaveIndicator(button);
+  if(shouldScroll)revealWeaveTab(button);
+}
+weaveTabs.forEach((button,index)=>{
+  button.tabIndex=index===0?0:-1;
+  button.addEventListener('click',()=>{selectWeave(button);scheduleWeaveAutoplay()});
+  button.addEventListener('keydown',event=>{let next=index;if(event.key==='ArrowRight')next=(index+1)%weaveTabs.length;else if(event.key==='ArrowLeft')next=(index-1+weaveTabs.length)%weaveTabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=weaveTabs.length-1;else return;event.preventDefault();weaveTabs[next].focus();selectWeave(weaveTabs[next]);scheduleWeaveAutoplay()});
+});
+selectWeave(weaveTabs[0],false);
+weaveNav.addEventListener('mouseenter',()=>{weavePaused=true;stopWeaveAutoplay()});
+weaveNav.addEventListener('mouseleave',()=>{weavePaused=false;scheduleWeaveAutoplay()});
+document.addEventListener('pointerdown',()=>{keyboardMode=false});
+document.addEventListener('keydown',event=>{if(['Tab','ArrowLeft','ArrowRight','Home','End'].includes(event.key))keyboardMode=true});
+weaveNav.addEventListener('focusin',()=>{if(keyboardMode){weavePaused=true;stopWeaveAutoplay()}});
+weaveNav.addEventListener('focusout',event=>{if(keyboardMode&&!weaveNav.contains(event.relatedTarget)){weavePaused=false;scheduleWeaveAutoplay()}});
+document.addEventListener('visibilitychange',scheduleWeaveAutoplay);
+reducedMotion.addEventListener?.('change',scheduleWeaveAutoplay);
+if('IntersectionObserver' in window){new IntersectionObserver(([entry])=>{weaveInView=entry.isIntersecting;if(weaveInView)scheduleWeaveAutoplay();else stopWeaveAutoplay()},{threshold:0.25}).observe(weaveSection)}
+scheduleWeaveAutoplay();
+weaveNav.addEventListener('scroll',()=>{if(activeWeaveTab)moveWeaveIndicator(activeWeaveTab)},{passive:true});
+window.addEventListener('resize',()=>{if(activeWeaveTab)moveWeaveIndicator(activeWeaveTab)});
 const backdrop=document.querySelector('#quote-modal'), form=document.querySelector('#quote-form'), result=document.querySelector('#form-result');
-function openQuote(interest='',details=''){backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';if(interest)form.elements.interest.value=interest;if(details)form.elements.details.value=details;setTimeout(()=>form.elements.name.focus(),50)}
+const otherBackdrop=document.querySelector('#other-enquiry-modal'),otherForm=document.querySelector('#other-enquiry-form'),otherResult=document.querySelector('#other-enquiry-result');
+function openQuote(interest=''){backdrop.classList.add('open');backdrop.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';if(interest)form.elements.fabric.value=interest;setTimeout(()=>form.elements.company.focus(),50)}
 function closeQuote(){backdrop.classList.remove('open');backdrop.setAttribute('aria-hidden','true');document.body.style.overflow='';result.classList.remove('show')}
-document.querySelectorAll('.quote-open').forEach(b=>b.addEventListener('click',()=>openQuote()));document.querySelector('.modal-close').addEventListener('click',closeQuote);backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeQuote()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeQuote();document.querySelector('.detail-modal')?.remove()}});
+function openOtherEnquiry(){otherBackdrop.classList.add('open');otherBackdrop.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>otherForm.elements.name.focus(),50)}
+function closeOtherEnquiry(){otherBackdrop.classList.remove('open');otherBackdrop.setAttribute('aria-hidden','true');document.body.style.overflow='';otherResult.classList.remove('show')}
+document.querySelectorAll('.quote-open').forEach(b=>b.addEventListener('click',()=>openQuote()));document.querySelector('#quote-modal .modal-close').addEventListener('click',closeQuote);backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeQuote()});document.querySelector('.general-enquiry-open')?.addEventListener('click',openOtherEnquiry);otherBackdrop.querySelector('.modal-close').addEventListener('click',closeOtherEnquiry);otherBackdrop.addEventListener('click',e=>{if(e.target===otherBackdrop)closeOtherEnquiry()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeQuote();closeOtherEnquiry();document.querySelector('.detail-modal')?.parentElement.remove()}});
 let toastTimer;function toast(s){const t=document.querySelector('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
-function openProduct(i){const x=fabrics[i];if(!x)return;document.querySelector('.detail-modal')?.remove();const d=document.createElement('div');d.className='modal-backdrop open';d.innerHTML=`<section class="detail-modal" role="dialog" aria-modal="true" aria-label="${x.name} details"><button class="modal-close" aria-label="Close details">×</button><img src="${img(x.image,900)}" alt="Textile texture: ${x.name}"><div class="detail-content"><div class="eyebrow">${x.kind.toUpperCase()} FABRIC · EXAMPLE LISTING</div><h2>${x.name}</h2><p>Use this product detail layout to present sourcing options. Specifications shown are editable examples and must be confirmed for each material.</p><dl class="detail-specs"><div><dt>Fabric type</dt><dd>${x.type}</dd></div><div><dt>Composition</dt><dd>${x.composition}</dd></div><div><dt>Construction</dt><dd>${x.construction}</dd></div><div><dt>Weight</dt><dd>${x.gsm}</dd></div><div><dt>Width</dt><dd>${x.width}</dd></div><div><dt>Finish</dt><dd>${x.finish}</dd></div><div><dt>Minimum order</dt><dd>${x.moq}</dd></div><div><dt>Sample availability</dt><dd>${x.swatch}</dd></div></dl><button class="button button-dark detail-quote">Request a quote <span>↗</span></button><button class="button button-outline detail-swatch">Request a swatch <span>↗</span></button></div></section>`;document.body.append(d);document.body.style.overflow='hidden';d.querySelector('.modal-close').onclick=()=>{d.remove();document.body.style.overflow=''};d.addEventListener('click',e=>{if(e.target===d){d.remove();document.body.style.overflow=''}});d.querySelector('.detail-quote').onclick=()=>{d.remove();document.body.style.overflow='';openQuote('Greige fabric manufacturing',`I'm interested in ${x.name}. Please share quote details.`)};d.querySelector('.detail-swatch').onclick=()=>{d.remove();document.body.style.overflow='';openQuote('Swatch request',`I'd like to ask about a swatch of ${x.name}.`)}}
-grid.addEventListener('click',e=>{const sw=e.target.closest('[data-swatch]');if(sw){openQuote('Swatch request',`I'd like to ask about a swatch of ${sw.dataset.swatch}.`);return}const p=e.target.closest('[data-product]');if(p)openProduct(Number(p.dataset.product))});grid.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.product-image')){e.preventDefault();openProduct(Number(e.target.dataset.product))}});
-form.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(form),summary=`ENQUIRY SUMMARY\nName: ${d.get('name')}\nEmail: ${d.get('email')}\nCompany: ${d.get('company')||'Not provided'}\nInterest: ${d.get('interest')}\nDetails: ${d.get('details')||'Not provided'}\n\nThis demo does not send or store your information.`;result.textContent=summary;result.classList.add('show');const btn=document.createElement('button');btn.className='button button-outline';btn.type='button';btn.textContent='Copy summary';btn.onclick=async()=>{try{await navigator.clipboard.writeText(summary);toast('Enquiry summary copied')}catch{toast('Select and copy the summary above')}};result.append(btn)});
-document.querySelectorAll('.search-trigger').forEach(searchButton=>searchButton.addEventListener('click',()=>{const q=prompt('Search fabric names or categories:');if(q===null)return;const found=fabrics.findIndex(x=>(x.name+' '+x.kind+' '+x.type).toLowerCase().includes(q.toLowerCase()));if(found>=0){activeFilter='All';document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter==='All'));render();document.querySelectorAll('.product-card')[found]?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelectorAll('.product-card')[found]?.classList.add('search-highlight');setTimeout(()=>document.querySelector('.search-highlight')?.classList.remove('search-highlight'),1400)}else toast(q?'No matching fabrics found':'Search closed')}));
-const menu=document.querySelector('.menu-toggle');menu.addEventListener('click',()=>{const n=document.querySelector('.main-nav'),o=n.classList.toggle('open');menu.setAttribute('aria-expanded',o);menu.textContent=o?'×':'☰'});document.querySelectorAll('.main-nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('.main-nav').classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));document.querySelector('#year').textContent=new Date().getFullYear();
+function openPreparedEmail(subject,summary,output){
+  const isSmallDevice=window.matchMedia('(max-width: 768px)').matches||navigator.userAgentData?.mobile===true;
+  const mailto='mailto:srialagunachiammantextile@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(summary);
+  const url=isSmallDevice?mailto:'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent('srialagunachiammantextile@gmail.com')+'&su='+encodeURIComponent(subject)+'&body='+encodeURIComponent(summary);
+  output.replaceChildren(document.createTextNode(isSmallDevice?'Your email app will open with the details ready. Review them and press Send.':'Gmail will open in a new tab with the details ready. Review them and press Send.'));
+  const link=document.createElement('a');link.href=url;link.textContent=isSmallDevice?'Open the email':'Open Gmail';link.className='text-link';
+  output.append(document.createElement('br'),link);output.classList.add('show');
+  if(isSmallDevice){window.location.href=url}else{const emailWindow=window.open(url,'_blank','noopener,noreferrer');if(!emailWindow)window.location.href=url}
+}
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const values=Object.fromEntries(new FormData(form));
+  const labels={company:'Company',fabric:'Fabric',width:'Width',count:'Count',construction:'Construction',weave:'Weave',quantity:'Quantity',contact:'Contact'};
+  const summary=Object.entries(labels).map(([key,label])=>label+': '+(values[key]||'Not provided')).join('\n');
+  openPreparedEmail('Fabric enquiry',summary,result);
+});
+otherForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const values=Object.fromEntries(new FormData(otherForm));
+  const summary=['Buyer name: '+values.name,'Company: '+(values.company||'Not provided'),'Contact: '+values.contact,'Question: '+values.message].join('\n');
+  openPreparedEmail('General enquiry',summary,otherResult);
+});
+document.querySelectorAll('.search-trigger').forEach(searchButton=>searchButton.addEventListener('click',()=>{const q=prompt('Search weave name:');if(q===null)return;const match=weaveTabs.find(tab=>tab.dataset.weave.toLowerCase().includes(q.trim().toLowerCase()));if(match){selectWeave(match);document.querySelector('#shop').scrollIntoView({behavior:'smooth',block:'start'})}else toast(q?'No matching weave found':'Search closed')}));
+const menu=document.querySelector('.menu-toggle'),menuIcon=menu.querySelector('path'),nav=document.querySelector('.main-nav');function setMenuOpen(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');menuIcon.setAttribute('d',open?'M8 8l8 8M16 8 8 16':'M5 8.5h14M5 15.5h9')}menu.addEventListener('click',()=>{const open=!nav.classList.contains('open');setMenuOpen(open);if(open)setSupportPanel(false)});document.querySelectorAll('.main-nav a').forEach(a=>a.addEventListener('click',()=>{setMenuOpen(false);setSupportPanel(false)}));const supportButton=document.querySelector('.support-button'),supportPanel=document.querySelector('#support-panel');function setSupportPanel(open){supportPanel.classList.toggle('open',open);supportPanel.setAttribute('aria-hidden',String(!open));supportButton.setAttribute('aria-expanded',String(open));supportButton.setAttribute('aria-label',open?'Close support contacts':'Open support contacts')}supportButton.addEventListener('click',()=>{const open=!supportPanel.classList.contains('open');setSupportPanel(open);if(open)setMenuOpen(false)});supportPanel.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setSupportPanel(false)));document.addEventListener('click',e=>{const inSupport=supportButton.contains(e.target)||supportPanel.contains(e.target),inNav=menu.contains(e.target)||nav.contains(e.target);if(!inSupport)setSupportPanel(false);if(!inNav)setMenuOpen(false)});window.addEventListener('scroll',()=>{setSupportPanel(false);setMenuOpen(false)},{passive:true});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&supportPanel.classList.contains('open')){setSupportPanel(false);supportButton.focus()}});document.querySelector('#year').textContent=new Date().getFullYear();
+const bciNote=document.querySelector('.cert-card.cert-bci .cert-note');
+if(bciNote){const bciLogo=bciNote.parentElement.querySelector('img'),bciText=bciNote.querySelector('span');const fitBciNote=()=>{const logoWidth=bciLogo.getBoundingClientRect().width,natural=bciText.scrollWidth;if(logoWidth&&natural)bciText.style.setProperty('--bci-note-scale',(logoWidth*0.92/natural).toFixed(3))};bciLogo.addEventListener('load',fitBciNote);window.addEventListener('resize',fitBciNote);document.fonts?.ready.then(fitBciNote);fitBciNote()}
+
+// Simple certification glide with manual swipe support for touchscreens.
+const certStage=document.querySelector('#certifications .cert-grid');
+if(certStage){
+  const certCards=[...certStage.querySelectorAll(':scope > .cert-card')];
+  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const transitionMs=680, enterDelayMs=320, centerHoldMs=900;
+  let activeIndex=0, slideTimer=null, isChanging=false, pointerStartX=null;
+  let hoverPaused=false, focusPaused=false;
+  const paused=()=>hoverPaused||focusPaused;
+  const clearSlideTimer=()=>{if(slideTimer!==null){clearTimeout(slideTimer);slideTimer=null}};
+  const scheduleNext=(delay=centerHoldMs)=>{
+    clearSlideTimer();
+    if(reduceMotion.matches||paused()||isChanging)return;
+    slideTimer=setTimeout(()=>moveCertificate(1),delay);
+  };
+  certCards.forEach((card,index)=>{
+    card.classList.toggle('is-active',index===0);
+    card.setAttribute('aria-hidden',String(index!==0));
+  });
+  function moveCertificate(direction){
+    clearSlideTimer();
+    if(isChanging||certCards.length<2)return;
+    isChanging=true;
+    const previous=certCards[activeIndex];
+    const nextIndex=(activeIndex+direction+certCards.length)%certCards.length;
+    const next=certCards[nextIndex];
+    const exitClass=direction>0?'is-exiting-left':'is-exiting-right';
+    const enterClass=direction>0?'is-entering-right':'is-entering-left';
+    previous.classList.remove('is-active');
+    previous.classList.add(exitClass);
+    previous.setAttribute('aria-hidden','true');
+    next.classList.add(enterClass);
+    next.setAttribute('aria-hidden','false');
+    void next.offsetWidth;
+    setTimeout(()=>{next.classList.remove(enterClass);next.classList.add('is-active')},enterDelayMs);
+    activeIndex=nextIndex;
+    setTimeout(()=>previous.classList.remove(exitClass),transitionMs+60);
+    setTimeout(()=>{isChanging=false;scheduleNext()},enterDelayMs+transitionMs+60);
+  }
+  certStage.addEventListener('mouseenter',()=>{hoverPaused=true;clearSlideTimer()});
+  certStage.addEventListener('mouseleave',()=>{hoverPaused=false;scheduleNext()});
+  certStage.addEventListener('focusin',()=>{focusPaused=true;clearSlideTimer()});
+  certStage.addEventListener('focusout',event=>{if(!certStage.contains(event.relatedTarget)){focusPaused=false;scheduleNext()}});
+  certStage.addEventListener('keydown',event=>{
+    if(event.key==='ArrowRight'){event.preventDefault();moveCertificate(1)}
+    else if(event.key==='ArrowLeft'){event.preventDefault();moveCertificate(-1)}
+  });
+  certStage.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='touch'&&event.pointerType!=='pen')return;
+    pointerStartX=event.clientX;clearSlideTimer();certStage.classList.add('is-dragging');
+    try{certStage.setPointerCapture(event.pointerId)}catch{}
+  });
+  certStage.addEventListener('pointerup',event=>{
+    if(pointerStartX===null)return;
+    const delta=event.clientX-pointerStartX;pointerStartX=null;certStage.classList.remove('is-dragging');
+    if(Math.abs(delta)>42)moveCertificate(delta<0?1:-1);else scheduleNext();
+  });
+  certStage.addEventListener('pointercancel',()=>{pointerStartX=null;certStage.classList.remove('is-dragging');scheduleNext()});
+  if(!reduceMotion.matches)scheduleNext();
+  reduceMotion.addEventListener?.('change',()=>{clearSlideTimer();if(!reduceMotion.matches)scheduleNext()});
+}
+
+// Count up the two shipment figures once the stats row enters the viewport.
+(() => {
+  const stats = document.querySelector('.service-stats');
+  const counters = [...document.querySelectorAll('.service-stats .stat-count')];
+  if (!stats || counters.length === 0) return;
+
+  const formatter = new Intl.NumberFormat('en-IN');
+  const renderCount = (counter, amount) => {
+    const decimals = Number(counter.dataset.decimals || 0);
+    const value = decimals
+      ? amount.toFixed(decimals)
+      : counter.dataset.format === 'indian' ? formatter.format(Math.round(amount)) : String(Math.round(amount));
+    counter.textContent = `${value}${counter.dataset.suffix || ''}`;
+  };
+  const finish = () => counters.forEach((counter) => {
+    renderCount(counter, Number(counter.dataset.count));
+  });
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    finish();
+    return;
+  }
+
+  let hasAnimated = false;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting || hasAnimated) return;
+    hasAnimated = true;
+    observer.disconnect();
+    const duration = 1800;
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      counters.forEach((counter) => {
+        renderCount(counter, Number(counter.dataset.count) * eased);
+      });
+      if (progress < 1) requestAnimationFrame(tick);
+      else finish();
+    };
+    requestAnimationFrame(tick);
+  }, { threshold: 0.35 });
+  observer.observe(stats);
+})();
+
+// Reveal important page content softly as each section enters the viewport.
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+
+  const sequences = [
+    document.querySelectorAll('#home .hero-copy > .eyebrow, #home .hero-copy > h1, #home .hero-copy > .hero-lede, #home .hero-copy > .hero-actions, #home .hero-image'),
+    document.querySelectorAll('.intro-strip > *'),
+    document.querySelectorAll('.section-heading:not(.cert-heading) > *'),
+    document.querySelectorAll('.manifesto-copy > *'),
+    document.querySelectorAll('.service-grid > .service-card'),
+    document.querySelectorAll('.service-stats > *'),
+    document.querySelectorAll('.process-top > *, .steps > article'),
+    document.querySelectorAll('#about .values-heading > *, #about .values-list > *'),
+    document.querySelectorAll('.faq-section .faq-list > details'),
+    document.querySelectorAll('#contact > *'),
+    document.querySelectorAll('.weaving-banner, .footer-main > *, .footer-bottom > *')
+  ];
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-revealed');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+
+  sequences.forEach((sequence) => {
+    [...sequence].forEach((element, index) => {
+      element.classList.add('scroll-reveal');
+      element.style.setProperty('--reveal-delay', `${Math.min(index * 75, 300)}ms`);
+      observer.observe(element);
+    });
+  });
+})();
+
+

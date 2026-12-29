@@ -1,15 +1,17 @@
 # SRI ALAGUNACHIAMMAN TEXTILE website
 
-A responsive, dependency-free website for the company's greige fabric business.
+A responsive website for the company's greige fabric business.
 
 ## Run locally
 
-With Node.js installed, run:
+With Node.js 20.12 or newer, run:
 
 ```powershell
 node server.cjs
 ```
 
-Then open <http://localhost:4173>.
+Open http://localhost:4173.
 
-The quote and sample request forms are front-end demos and do not send data.
+## Enquiry form
+
+The enquiry form opens a prefilled Gmail compose tab on desktop and the visitor's email app on phones or small devices. It addresses the message to `srialagunachiammantextile@gmail.com`; the visitor reviews and sends it. No email service credentials or deployed domain are needed for this approach.
