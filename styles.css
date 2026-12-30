@@ -1366,3 +1366,39 @@ input,select,textarea,.form-grid label,.modal-intro,.support-panel,.footer,.foot
 
 #home .hero-image img{object-position:right center}
 
+
+
+/* Subtle interaction for the closing card enquiry button. */
+#contact .contact-card .button-enquire{transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease}
+#contact .contact-card .button-enquire .button-arrow{transition:transform .2s ease,background-color .2s ease}
+#contact .contact-card .button-enquire:hover{transform:translateY(-2px)!important;box-shadow:0 7px 18px rgba(12,8,6,.18)!important}
+#contact .contact-card .button-enquire:hover .button-arrow{transform:translateX(2px)}
+#contact .contact-card .button-enquire:active{transform:translateY(0) scale(.98)!important;box-shadow:0 2px 6px rgba(12,8,6,.12)!important}
+#contact .contact-card .button-enquire:focus-visible{outline:2px solid #d9c29f;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){#contact .contact-card .button-enquire,#contact .contact-card .button-enquire .button-arrow{transition:none}}
+
+
+
+/* Change the closing enquiry button to warm gold on hover. */
+#contact .contact-card .button-enquire{transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+#contact .contact-card .button-enquire:hover{background:#d9bd8f!important;border-color:#d9bd8f!important;transform:none!important;box-shadow:none!important}
+#contact .contact-card .button-enquire:hover .button-arrow{transform:none}
+
+
+
+/* Invert the closing enquiry button colors while hovered. */
+#contact .contact-card .button-enquire{transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+#contact .contact-card .button-enquire:hover,#contact .contact-card .button-enquire:focus-visible{background:#3b281f!important;border-color:#3b281f!important;transform:none!important;box-shadow:none!important}
+#contact .contact-card .button-enquire:hover .enquire-label,#contact .contact-card .button-enquire:focus-visible .enquire-label{color:#f6efe5!important}
+#contact .contact-card .button-enquire:hover .button-arrow,#contact .contact-card .button-enquire:focus-visible .button-arrow{background:#f2e9dc!important;border-color:#f2e9dc!important;color:#30251f!important;transform:none}
+
+
+
+/* Remove the browser's blue mobile tap flash while keeping keyboard focus cues. */
+a,button,[role=button],[role=tab],summary{-webkit-tap-highlight-color:transparent}
+.quote-banner blockquote>span{display:block}
+@media(max-width:720px){
+  .quote-banner blockquote{font-size:clamp(17px,5.1vw,22px);line-height:1.35}
+  .quote-banner blockquote>span{white-space:nowrap}
+}
+
