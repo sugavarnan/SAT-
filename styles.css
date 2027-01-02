@@ -1199,7 +1199,7 @@ input,select,textarea,.form-grid label,.modal-intro,.support-panel,.footer,.foot
 /* Statement card for the closing contact callout. */
 #contact.contact-section{
   display:block;
-  padding:clamp(48px,7vw,96px) 6.7%!important;
+  padding-inline:6.7%!important;
   background:transparent!important;
 }
 #contact .contact-card{
@@ -1309,7 +1309,7 @@ input,select,textarea,.form-grid label,.modal-intro,.support-panel,.footer,.foot
   #home .hero-image{width:100%!important;margin-top:0!important;margin-left:0!important}
   #home .hero-copy>.hero-lede{font-size:16px;line-height:1.65}
   #home .hero-copy>.hero-actions .button-enquire{width:calc(100% - 15px);max-width:none;min-height:50px;margin-left:15px}
-  #contact.contact-section{padding:48px 20px!important}
+  #contact.contact-section{padding-inline:20px!important}
   #contact .contact-card{gap:28px;padding:28px 22px;border-radius:20px}
   #contact .contact-card h2{font-size:clamp(35px,9.6vw,54px);line-height:1.1}
   #contact .contact-card p{margin-top:28px;font-size:15px}
@@ -1402,3 +1402,204 @@ a,button,[role=button],[role=tab],summary{-webkit-tap-highlight-color:transparen
   .quote-banner blockquote>span{white-space:nowrap}
 }
 
+
+/* Draw link arrows consistently across browsers, including iOS. */
+.link-arrow{display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.text-link .link-arrow,.enquiry-actions .link-arrow{width:15px;height:15px}
+.footer .link-arrow{color:#e8c27c}
+
+.text-link .link-arrow,.enquiry-actions .link-arrow{width:11px;height:11px;stroke-width:1.4}
+
+/* Plain weave shows both supplied photographs in the showcase. */
+.shop-section .fabric-showcase-media{min-width:0;height:clamp(280px,38vw,440px);overflow:hidden}
+.shop-section .fabric-showcase-media.has-two-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.shop-section .fabric-showcase-media .fabric-showcase-image,.shop-section .fabric-showcase-extra{display:block;width:100%;height:100%;min-width:0;object-fit:cover;border-radius:12px;filter:saturate(.68) sepia(.06)}
+.shop-section .fabric-showcase-extra[hidden]{display:none}
+@media(max-width:760px){.shop-section .fabric-showcase-media{height:clamp(210px,62vw,300px)}}
+
+.shop-section .fabric-showcase-media.has-two-images{grid-template-rows:minmax(0,1fr)}
+.shop-section .fabric-showcase-media img{min-height:0}
+
+/* Single-photo carousel for Plain weave. */
+.shop-section .fabric-showcase-media{position:relative}
+.shop-section .fabric-showcase-media .fabric-showcase-image{width:100%;height:100%}
+.fabric-photo-controls{position:absolute;inset:0;pointer-events:none}
+.fabric-photo-controls[hidden]{display:none}
+.fabric-photo-controls>button{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.88);color:#352219;font:26px/1 sans-serif;cursor:pointer;pointer-events:auto;display:grid;place-items:center;padding:0}
+.fabric-photo-prev{left:12px}
+.fabric-photo-next{right:12px}
+.fabric-photo-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:6px 9px;border-radius:20px;background:rgba(45,32,24,.35);pointer-events:auto}
+.fabric-photo-dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.55);cursor:pointer}
+.fabric-photo-dots button[aria-current="true"]{background:#fff}
+
+/* Keep weave swatches and photos free of browser selection overlays. */
+.shop-section .fabric-category-nav,
+.shop-section .fabric-showcase-media{
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.shop-section .fabric-category-nav img,
+.shop-section .fabric-showcase-media img{
+  -webkit-user-drag:none;
+}
+.shop-section .fabric-photo-controls button:focus-visible{
+  outline:2px solid #79543e;
+  outline-offset:3px;
+}
+
+/* Keep the two hero sentences on separate lines at every viewport width. */
+#home .hero-copy>.hero-lede{
+  width:100%;
+  max-width:58ch;
+  container-type:inline-size;
+  font-size:0;
+  line-height:0;
+}
+#home .hero-copy>.hero-lede>span{
+  display:block;
+  white-space:nowrap;
+  font-size:clamp(10px,3.8cqi,18px);
+  line-height:1.65;
+  letter-spacing:-.015em;
+}
+
+#home .hero-copy>.hero-lede{max-width:36rem}
+
+/* Heritage signature within Our Journey. */
+#about .heritage-signature{
+  width:100%;
+  max-width:78ch;
+  margin-top:clamp(24px,3vw,38px);
+  padding-top:clamp(20px,2.5vw,30px);
+  border-top:1px solid #aa8c58;
+  font-size:16px;
+  text-align:left;
+}
+#about .heritage-signature-eyebrow{
+  color:#826337;
+  font:600 11px/1.5 var(--sans);
+  letter-spacing:.12em;
+}
+#about .heritage-signature h3{
+  margin:8px 0 6px;
+  color:#3b281f;
+  font:600 clamp(27px,3vw,38px)/1.2 var(--sans);
+  letter-spacing:-.025em;
+}
+#about .heritage-signature .heritage-signature-description{
+  margin:0;
+  max-width:none;
+  background:none;
+  color:#6b5548;
+  -webkit-text-fill-color:currentColor;
+  font:italic 400 clamp(14px,1.1vw,16px)/1.65 var(--sans);
+}
+@media(min-width:901px){#about .heritage-signature{font-size:18px}}
+
+#about .values-heading>p strong em{font-weight:700;color:#745039;-webkit-text-fill-color:currentColor}
+
+/* Extra breathing room around Our Journey. */
+#about.values-section{
+  padding-top:clamp(96px,9vw,144px);
+  padding-bottom:clamp(96px,9vw,144px);
+}
+@media(max-width:720px){
+  #about.values-section{
+    padding-top:88px;
+    padding-bottom:88px;
+  }
+}
+
+/* Consistent vertical rhythm between the main website sections. */
+main{
+  --section-inset:clamp(48px,5vw,80px);
+  --section-scroll-offset:96px;
+}
+main .section,
+main #about.values-section,
+main .quote-banner,
+main #contact.contact-section{
+  padding-block:var(--section-inset);
+  scroll-margin-top:var(--section-scroll-offset);
+}
+main #home.hero{
+  padding-bottom:var(--section-inset);
+}
+@media(max-width:720px){
+  main{--section-scroll-offset:80px}
+}
+
+
+/* Preserve the panoramic artwork's original proportions at every width. */
+.weaving-banner{
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  width:100%;
+  height:auto;
+  overflow:hidden;
+  background:transparent!important;
+}
+.weaving-banner img{
+  display:block;
+  width:100%;
+  max-width:1200px;
+  height:auto;
+  object-fit:contain;
+  transform:none;
+}
+
+/* Prevent selecting public page text while keeping form fields editable. */
+body{
+  -webkit-user-select:none;
+  user-select:none;
+}
+input,textarea,select,[contenteditable="true"]{
+  -webkit-user-select:text;
+  user-select:text;
+}
+
+
+#home .hero-copy>.hero-positioning{
+  margin:0 0 14px;
+  max-width:36rem;
+  font:400 clamp(15px,1.35vw,18px)/1.65 var(--sans);
+  background:linear-gradient(90deg,#4b3022 0%,#a58a75 100%);
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  text-align:left;
+}
+#home .hero-copy>.hero-positioning+h1{margin-top:0}
+
+#home .hero-copy{container-type:inline-size}
+#home .hero-copy>.hero-positioning{
+  width:100%;
+  max-width:36rem;
+  white-space:normal;
+  font:400 clamp(10px,3.8cqi,18px)/1.65 var(--sans);
+  letter-spacing:-.015em;
+}
+
+@media(min-width:1024px){
+  #home .hero-copy>.hero-positioning{
+    max-width:none;
+    white-space:nowrap;
+    font-size:min(2.65cqi,18px);
+    line-height:1.65;
+  }
+}
+
+@media(min-width:1024px){
+  #home .hero-copy>.hero-positioning{
+    width:max-content;
+    max-width:none;
+    white-space:nowrap;
+    font-size:clamp(10px,3.8cqi,18px);
+    line-height:1.65;
+    margin-bottom:4px;
+  }
+  #home .hero-copy>.hero-positioning+h1{margin-top:0}
+}
